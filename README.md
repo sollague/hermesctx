@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/hermesctx-logo.svg" alt="hermesctx: contexto local y sanitizado para LLMs" width="520">
+</p>
+
 # hermesctx
 
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
@@ -8,10 +12,6 @@
 Herramienta local de línea de comandos y TUI para inspeccionar un proyecto, elegir qué archivos incluir (completos o comprimidos) y generar un documento Markdown sanitizado listo para pegar como contexto en un LLM.
 
 El principio de diseño es **seguro por defecto**: el proyecto se abre en modo solo lectura, los archivos sensibles se bloquean antes de leerlos, todo secreto conocido se oculta y la única escritura fuera del proyecto es el texto sanitizado enviado al portapapeles local.
-
-![TUI de hermesctx con vista previa sanitizada](docs/assets/hermesctx-demo.png)
-
-La captura muestra la TUI sobre un proyecto de ejemplo: `.env` bloqueado, secretos redactados en la vista previa, SVG en modo comprimido y SQL pendiente de confirmación.
 
 ## Requisitos e instalación
 

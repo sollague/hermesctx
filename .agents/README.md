@@ -456,15 +456,15 @@ Archivos de prueba (10, 129 tests al último typecheck):
 
 ### Documentación e imagen
 
-- `docs/assets/hermesctx-demo.png`: captura real de la TUI renderizada desde una sesión `tmux` de 132×34 sobre un proyecto de ejemplo aislado en `/tmp/opencode/hermesctx-screenshot`.
-  - Se generó capturando la salida ANSI real de la aplicación (`tmux capture-pane -p -e`) y renderizándola a PNG (1292×856) con Pillow y JetBrains Mono, incluyendo marco de ventana.
-  - La captura muestra `.env` bloqueado, `.env.example`, `README.md`, SVG en modo comprimido, SQL con `[!]` confirmado y `src/config.ts` completo con secretos redactados en la vista previa.
+- `docs/assets/hermesctx-logo.svg`: logotipo vectorial de `hermesctx` (520×148), con icono de terminal alado, marca nominal y lema «Contexto local y sanitizado para LLMs». Sustituye a la captura inicial de la TUI, que se retiró a petición del usuario porque lo que quería era un logo.
+  - Se validó su renderizado a PNG con ImageMagick/Librsvg antes de publicarlo.
 - `README.md`:
   - Badges de licencia MIT, Node.js >= 20, TypeScript 5.x y 129 pruebas pasando.
-  - Imagen de la TUI al inicio con pie explicativo.
+  - Logo vectorial centrado al inicio, con texto alternativo descriptivo.
   - Nueva sección `## Licencia` al final.
 - `package.json` y `package-lock.json` actualizados para declarar la licencia MIT y los metadatos del repositorio.
 
 ### Publicación
 
 - Los cambios se confirman en `develop`, se integran en `main` y se publica la versión `v0.1.0` como tag y release de GitHub.
+- Tras sustituir la captura por el logo, el tag anotado `v0.1.0` y su release se actualizan al commit corregido de `main`.
