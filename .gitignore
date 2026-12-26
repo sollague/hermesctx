@@ -3,3 +3,8 @@ dist/
 coverage/
 *.log
 .DS_Store
+
+# Secretos locales
+.env
+.env.*
+!.env.example

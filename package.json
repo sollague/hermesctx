@@ -3,6 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "description": "Generador local y seguro de contexto Markdown para LLMs",
+  "license": "MIT",
+  "author": "Sollague <asollague@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sollague/hermesctx.git"
+  },
+  "homepage": "https://github.com/sollague/hermesctx#readme",
+  "bugs": {
+    "url": "https://github.com/sollague/hermesctx/issues"
+  },
   "type": "module",
   "bin": {
     "hermesctx": "src/index.tsx"

@@ -1,8 +1,17 @@
 # hermesctx
 
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![Node.js >= 20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
+[![Vitest](https://img.shields.io/badge/tests-129%20passing-brightgreen.svg)](#pruebas)
+
 Herramienta local de línea de comandos y TUI para inspeccionar un proyecto, elegir qué archivos incluir (completos o comprimidos) y generar un documento Markdown sanitizado listo para pegar como contexto en un LLM.
 
 El principio de diseño es **seguro por defecto**: el proyecto se abre en modo solo lectura, los archivos sensibles se bloquean antes de leerlos, todo secreto conocido se oculta y la única escritura fuera del proyecto es el texto sanitizado enviado al portapapeles local.
+
+![TUI de hermesctx con vista previa sanitizada](docs/assets/hermesctx-demo.png)
+
+La captura muestra la TUI sobre un proyecto de ejemplo: `.env` bloqueado, secretos redactados en la vista previa, SVG en modo comprimido y SQL pendiente de confirmación.
 
 ## Requisitos e instalación
 
@@ -242,3 +251,7 @@ La suite usa Vitest y directorios temporales aislados (`mkdtemp`) que se elimina
 - Formato Markdown exacto, árbol, fences y lenguaje por extensión.
 - Flujo de extremo a extremo con escáner, compresor y sanitizador reales y portapapeles simulado: solo se entrega el Markdown sanitizado y una instantánea del proyecto (contenido, tamaño, tipo, mtime y enlaces) queda idéntica antes y después.
 - Arquitectura: dirección de dependencias, ausencia de clientes de red/`child_process`, confinamiento de `clipboardy` y extensión `.js` en imports relativos.
+
+## Licencia
+
+Distribuido bajo licencia [MIT](LICENSE). © 2026 Sollague.

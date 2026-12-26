@@ -443,3 +443,28 @@ Archivos de prueba (10, 129 tests al último typecheck):
   5. Crear repositorio remoto (previsto `sollague/hermesctx` en GitHub, privado por defecto) y hacer push.
 - Este mismo directorio `.agents/` debe incluirse en el primer commit si se desea conservar la documentación para agentes.
 - Nota para pruebas manuales: `hermesctx` no contiene `.env.example` ni `.svg` propios; para ver esos casos hay que ejecutar la herramienta desde `/tmp/opencode/hermesctx-sample` o desde otro proyecto que sí los tenga.
+
+## 9. Actualización: licencia, captura para README y publicación en GitHub (2026-12-26)
+
+### Estado de Git
+
+- Repositorio local inicializado con ramas `main` y `develop` en el commit inicial `7bb5997` (`feat: implement hermesctx local context generator TUI`).
+- Remoto `origin`: `git@github.com:sollague/hermesctx.git` (repositorio privado en GitHub, rama predeterminada `main`).
+- `.gitignore` actualizado con `.env`, `.env.*` y `!.env.example`.
+- Se añadió `LICENSE` con licencia MIT (`Copyright (c) 2026 Sollague`).
+- Metadatos en `package.json`: `license: MIT`, `author`, `repository`, `homepage`, `bugs`; `package-lock.json` sincronizado con `npm install --package-lock-only --ignore-scripts`.
+
+### Documentación e imagen
+
+- `docs/assets/hermesctx-demo.png`: captura real de la TUI renderizada desde una sesión `tmux` de 132×34 sobre un proyecto de ejemplo aislado en `/tmp/opencode/hermesctx-screenshot`.
+  - Se generó capturando la salida ANSI real de la aplicación (`tmux capture-pane -p -e`) y renderizándola a PNG (1292×856) con Pillow y JetBrains Mono, incluyendo marco de ventana.
+  - La captura muestra `.env` bloqueado, `.env.example`, `README.md`, SVG en modo comprimido, SQL con `[!]` confirmado y `src/config.ts` completo con secretos redactados en la vista previa.
+- `README.md`:
+  - Badges de licencia MIT, Node.js >= 20, TypeScript 5.x y 129 pruebas pasando.
+  - Imagen de la TUI al inicio con pie explicativo.
+  - Nueva sección `## Licencia` al final.
+- `package.json` y `package-lock.json` actualizados para declarar la licencia MIT y los metadatos del repositorio.
+
+### Publicación
+
+- Los cambios se confirman en `develop`, se integran en `main` y se publica la versión `v0.1.0` como tag y release de GitHub.
