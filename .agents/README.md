@@ -1,8 +1,8 @@
 # Historial de cambios de hermesctx
 
-- **Última actualización:** 2026-12-26
-- **Directorio:** `/home/sollague/Proyects/hermesctx`
-- **Estado:** implementación funcional completa (incluye filtro de archivos por nombre/ruta y guardado del contexto en `hermesctx-context.md`), typecheck limpio y 153 pruebas en verde. Repositorio Git inicializado y publicado en GitHub (privado) como `sollague/hermesctx`, con ramas `main` y `develop`, tag/release `v0.1.0`, licencia MIT y logo vectorial. Rama activa: `develop`. Los cambios del filtro, del guardado y de este documento están pendientes de commit.
+- **Última actualización:** 2026-12-27
+- **Directorio:** raíz del repositorio local de `hermesctx`
+- **Estado:** implementación funcional completa (incluye filtro de archivos por nombre/ruta, guardado del contexto en `hermesctx-context.md` y preparación del paquete npm/CI), typecheck limpio y 153 pruebas en verde. Repositorio Git **público** en GitHub como `sollague/hermesctx`, con ramas `main` y `develop`, tag/release `v0.1.0`, licencia MIT y logo vectorial. Rama activa: `develop`. Corrección del archivo generado (`4a0b867`) y preparación del paquete/CI completadas en commits locales de `develop`, **pendientes de push, PR y publicación**; `main` sigue en `1af3d5e`.
 - **Origen:** el directorio estaba vacío; todos los archivos del proyecto fueron creados desde cero.
 
 Este documento registra todo lo implementado y verificado hasta ahora para que otro agente o desarrollador pueda continuar sin reconstruir el contexto.
@@ -28,14 +28,19 @@ Este documento registra todo lo implementado y verificado hasta ahora para que o
 
 ### `package.json`
 
-- Paquete `hermesctx` `0.1.0`, privado, `"type": "module"`.
+- Paquete `hermesctx` `0.1.0`, sin `"private"`, `"type": "module"`.
 - `engines.node >= 20`.
+- `bin`: `hermesctx` → `dist/index.js` (el JavaScript compilado conserva el shebang `#!/usr/bin/env node`).
+- `files`: `dist`, `docs/assets/hermesctx-logo.svg` y `SECURITY.md`; npm añade `package.json`, `README.md` y `LICENSE`. El tarball no incluye `src/`, `tests/`, `.agents/` ni `node_modules`.
 - Scripts:
   - `dev`: `tsx src/index.tsx`
-  - `start`: `tsx src/index.tsx`
+  - `build`: limpia `dist/`, ejecuta `tsc -p tsconfig.build.json` y marca `dist/index.js` como ejecutable (`0755`).
+  - `start`: `node dist/index.js`
   - `typecheck`: `tsc --noEmit`
   - `test`: `vitest run`
   - `test:watch`: `vitest`
+  - `prepack`: `npm run build`
+  - `prepublishOnly`: `npm run typecheck && npm test`
 - Dependencias:
   - `clipboardy ^5.3.2`
   - `fast-glob ^3.3.3`
@@ -51,7 +56,7 @@ Este documento registra todo lo implementado y verificado hasta ahora para que o
 
 ### `package-lock.json`
 
-Generado con `npm install`; fija el árbol de dependencias instalado. `node_modules` quedó instalado localmente y está excluido de Git.
+Generado con `npm install`; fija el árbol de dependencias instalado. Sincronizado tras el cambio de `bin` a `dist/index.js`. `node_modules` está excluido de Git y del tarball.
 
 ### `tsconfig.json`
 
@@ -63,6 +68,13 @@ Generado con `npm install`; fija el árbol de dependencias instalado. `node_modu
 - `esModuleInterop: true`, `skipLibCheck: true`, `noEmit: true`
 - Incluye `src`, `tests` y `vitest.config.ts`.
 - Todos los imports relativos del código usan extensión `.js`.
+
+### `tsconfig.build.json`
+
+- Extiende `tsconfig.json`.
+- `noEmit: false`, `rootDir: src`, `outDir: dist`, `declaration: false`, `sourceMap: false`.
+- Incluye solo `src`; compila a JavaScript ESM en `dist/`.
+- `src/index.tsx` empieza con `#!/usr/bin/env node` y `dist/index.js` conserva ese shebang.
 
 ### `vitest.config.ts`
 
@@ -85,24 +97,41 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Contexto local generado por hermesctx
+hermesctx-context.md
 ```
 
-Las pruebas, el código y la demo no escriben archivos `.env` dentro del repositorio.
+Las pruebas, el código y la demo no escriben archivos `.env` dentro del repositorio. `hermesctx-context.md` ya no se rastrea en Git.
 
 ### `README.md`
 
 Documentación en español con:
 
-- Logo vectorial centrado al inicio y badges de licencia, Node.js, TypeScript y pruebas.
-- Requisitos e instalación.
-- Uso mediante `npm run dev` y `npx tsx src/index.tsx`.
+- Logo vectorial centrado al inicio y badges de licencia, CI, Node.js, TypeScript y pruebas.
+- Requisitos e instalación global desde npm (`npm install --global hermesctx`) y uso desde el repositorio.
+- Uso del comando `hermesctx` desde la raíz de otra aplicación.
+- Compilación con `npm run build`, ejecución con `npm start`, `npm pack --dry-run` y `prepack`/`prepublishOnly`.
 - Paneles, atajos y mensajes.
 - Filtro de archivos y guardado en `hermesctx-context.md` (confirmación de sobrescritura, destino seguro, exclusión del escaneo).
 - Ciclo de selección y confirmación SQL.
 - Formato Markdown generado.
-- Arquitectura y reglas de dependencia.
+- Arquitectura y reglas de dependencia; mención a `tsconfig.build.json` y `dist/index.js`.
 - Modelo de seguridad: escritura acotada al archivo de contexto generado y portapapeles.
-- Limitaciones honestas: sanitización por patrones, heurística SQL textual, compresor heurístico, estimación de tokens, solo `.gitignore` raíz, ventana TOCTOU residual, dependencia del portapapeles del sistema, archivo guardado desactualizable/no atómico y posible actualización de `atime`.
+- Limitaciones honestas: sanitización por patrones, heurística SQL textual, compresor heurístico, estimación de tokens, solo `.gitignore` raíz, ventana TOCTOU residual, dependencia del portapapeles del sistema, archivo guardado desactualizable/no atómico, posible actualización de `atime` y compatibilidad de plataformas no verificada fuera de Linux.
+- Soporte, política de seguridad y licencia.
+
+### `SECURITY.md`
+
+- Canal de reporte privado: aviso de seguridad de GitHub o `asollague@gmail.com`, sin issues públicos ni secretos reales.
+- Alcance de vulnerabilidades y limitaciones conocidas fuera de alcance.
+- Sin SLA ni recompensas.
+
+### `.github/workflows/ci.yml`
+
+- Se ejecuta en `push` y `pull_request` hacia `main` y `develop`.
+- Matriz Node `20`, `22` y `24` en `ubuntu-latest`.
+- Pasos: `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm pack --dry-run` y prueba de instalación global del tarball en un prefijo temporal, comprobando el bin `hermesctx` ejecutable y el shebang de `dist/index.js`.
 
 ## 3. Arquitectura implementada
 
@@ -522,6 +551,8 @@ Archivos de prueba (14, 153 tests al último typecheck):
 
 ## 8. Estado actual
 
+> Nota histórica: este estado corresponde al 2026-12-26. El estado vigente tras la corrección y la preparación del paquete está en las secciones 13 y 14.
+
 - Funcionalidad, pruebas y documentación completas.
 - Repositorio Git inicializado con ramas `main` y `develop`, ambas publicadas en `origin` y apuntando al mismo commit (`1af3d5e`). Rama activa: `develop`.
 - Remoto `origin`: `https://github.com/sollague/hermesctx.git` (repositorio privado en GitHub, rama predeterminada `main`, licencia MIT reconocida).
@@ -648,3 +679,65 @@ Archivos de prueba (14, 153 tests al último typecheck):
 - Las confirmaciones SQL y de sobrescritura siguen bloqueando `Ctrl+S` mientras están pendientes.
 - Actualizados `App.tsx` (manejo de teclado), `StatusBar.tsx` (mensaje de contexto listo y atajos contextuales), `README.md` y este documento.
 - Verificación: `npm run typecheck`, `npm test` (14 archivos, 153 pruebas) y validación en `tmux` de `Ctrl+S` con y sin filtro activo, cancelación/confirmación de sobrescritura y bloqueo durante SQL pendiente.
+
+## 13. Corrección de `hermesctx-context.md` publicado por error y auditoría (2026-12-27)
+
+### Corrección aplicada
+
+- El commit `9175b2c` de `develop` había incluido por error `hermesctx-context.md` (archivo generado de 5106 bytes, 206 líneas, permisos `600`). Se revisó su contenido: solo contenía fragmentos de código del proyecto ya sanitizados, sin secretos reales.
+- Se añadió `hermesctx-context.md` a `.gitignore`.
+- Se ejecutó `git rm --cached hermesctx-context.md`, conservando la copia local en disco.
+- Se comprobó con `git check-ignore -v` y `git add -A --dry-run` que el archivo ya no puede volver a añadirse al índice.
+- Nuevo commit local en `develop`: `4a0b867` (`fix: stop tracking generated hermesctx context`). No se reescribió historial ni se tocaron `main`, `v0.1.0` ni los tags/releases existentes.
+- No se hizo push todavía: `origin/develop` sigue en `9175b2c` hasta autorización explícita.
+
+### Auditoría de solo lectura
+
+- Repositorio de GitHub `sollague/hermesctx`: público. `main` y `origin/main` siguen en `1af3d5e`; el README público de `main` aún no refleja filtro ni `Ctrl+S` hasta integrar `develop`.
+- Se escaneó todo el historial Git (`git log -p --all`) buscando patrones de claves AWS, claves tipo `sk-`, tokens GitHub, bloques PEM privados, contraseñas en URIs, tokens Slack y tokens npm. No se encontraron secretos reales: todas las coincidencias corresponden a datos ficticios de pruebas bajo `tests/`.
+- `package.json` contiene el correo del autor `asollague@gmail.com` y los commits usan la misma identidad local (`sollague <asollague@gmail.com>`). Se mantuvo porque el usuario pidió conservar su autoría y metadatos de autor.
+- El nombre `hermesctx` sigue devolviendo 404 en el registro npm en la consulta previa a la publicación; debe verificarse de nuevo justo antes de publicar.
+- Se eliminó del historial/documentación actual la ruta local absoluta que figuraba en la cabecera de este documento; quedan referencias públicas a `sollague` y a URLs de GitHub.
+- Se añadió `SECURITY.md` con canal de reporte privado y alcance.
+
+## 14. Preparación del paquete npm e integración continua (2026-12-27)
+
+### Cambios realizados
+
+- `src/index.tsx`: añadido shebang `#!/usr/bin/env node`; TypeScript lo conserva en `dist/index.js`.
+- `tsconfig.build.json` (nuevo): compila solo `src/` a `dist/` con `noEmit: false`, `rootDir: src`, `outDir: dist`; mantiene `strict`, ESM/NodeNext y JSX.
+- `package.json`:
+  - Retirado `"private": true`.
+  - `bin.hermesctx` apunta a `dist/index.js`.
+  - `files`: `dist`, `docs/assets/hermesctx-logo.svg`, `SECURITY.md` (npm añade `package.json`, `README.md`, `LICENSE`).
+  - `build` limpia `dist/`, ejecuta `tsc -p tsconfig.build.json` y marca `dist/index.js` ejecutable.
+  - `start` ejecuta `node dist/index.js`; `prepack` compila antes de empaquetar y `prepublishOnly` ejecuta typecheck y pruebas.
+- `package-lock.json`: sincronizado con el nuevo `bin`.
+- `.github/workflows/ci.yml` (nuevo): CI en Node 20, 22 y 24 con `npm ci`, typecheck, pruebas, build, `npm pack --dry-run` e instalación global del tarball en prefijo temporal.
+- `SECURITY.md` (nuevo): política de reporte de vulnerabilidades.
+- `README.md`: instalación global con `npm install --global hermesctx`, uso de `hermesctx` desde la raíz de otra aplicación, compilación/paquete, CI, soporte, política de seguridad y limitación de plataformas verificadas.
+- `.agents/README.md`: actualizado con esta sección, la anterior y el estado del empaquetado.
+
+### Verificación del paquete
+
+- `npm run typecheck`: correcto.
+- `npm test`: 14 archivos, 153 pruebas aprobadas.
+- `npm run build`: correcto; `dist/index.js` conserva `#!/usr/bin/env node`.
+- `npm pack --dry-run`: tarball `hermesctx-0.1.0.tgz` de 42 archivos, 37.0 kB (133.3 kB descomprimido); contiene solo `dist/` (37 archivos JS), `LICENSE`, `README.md`, `SECURITY.md`, `docs/assets/hermesctx-logo.svg` y `package.json`. No contiene `src/`, `tests/`, `.agents/`, `node_modules/`, `hermesctx-context.md` ni rutas del repositorio local.
+- Instalación global de prueba en prefijo temporal `/tmp/opencode/hermesctx-prueba-prefix`: `bin/hermesctx` es ejecutable y apunta a `dist/index.js`.
+- Validación en TUI real con el comando global instalado desde `/tmp/opencode/hermesctx-package-demo`:
+  - Escaneo de la carpeta actual y filtro por nombre/ruta con `↑`/`↓` y `Espacio`.
+  - `Ctrl+S` con filtro activo guarda `hermesctx-context.md` sanitizado solo con los seleccionados; `s` normal se escribe en el filtro.
+  - Segunda pulsación de `Ctrl+S` abre confirmación de sobrescritura; `Esc` conserva el contenido y `Enter` desde Vista previa sobrescribe.
+  - Confirmación SQL pendiente bloquea `Ctrl+S`.
+  - Reescaneo posterior excluye `hermesctx-context.md` aunque no esté en `.gitignore` del proyecto demo.
+  - Copia con `xsel` falso: mensaje y contenido sanitizados, sin secretos crudos.
+  - Destino directorio y destino symlink: rechazados con `No se pudo guardar: hermesctx-context.md no es un archivo regular seguro.`; el symlink no modifica su objetivo.
+  - Salida limpia con `q` y `Ctrl+C`; `AGENTS.md` y el resto del proyecto demo permanecen intactos.
+- Pruebas manuales auxiliares generadas fuera del repositorio en `/tmp/opencode`; `dist/` está ignorado por Git.
+
+### Pendiente de autorización
+
+- Hacer push de `develop` (commits `4a0b867` y el de preparación del paquete) y abrir/actualizar PR hacia `main` para que GitHub refleje la versión pública actualizada.
+- Confirmar si el correo del autor se mantiene o se sustituye por un alias/noreply.
+- Confirmar versión de publicación (se recomienda `0.2.0` por las funciones nuevas compatibles), tag/release y publicación en npm. No se ha publicado nada ni se han creado tags/releases nuevos.

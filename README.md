@@ -5,6 +5,7 @@
 # hermesctx
 
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/sollague/hermesctx/actions/workflows/ci.yml/badge.svg)](https://github.com/sollague/hermesctx/actions/workflows/ci.yml)
 [![Node.js >= 20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
 [![Vitest](https://img.shields.io/badge/tests-153%20passing-brightgreen.svg)](#pruebas)
@@ -15,17 +16,46 @@ El principio de diseño es **seguro por defecto**: el proyecto se escanea en mod
 
 ## Requisitos e instalación
 
-- Node.js `>= 20` (probado con Node 24).
+- Node.js `>= 20` (CI cubre Node 20, 22 y 24 en Linux).
 - npm.
-- Portapapeles del sistema disponible para `clipboardy` (en Linux, `xsel` o `wl-copy`, con servidor X11/Wayland activo; también macOS, Windows, WSL y Termux).
+- Portapapeles del sistema disponible para `clipboardy` (en Linux, `xsel` o `wl-copy`, con servidor X11/Wayland activo).
+
+### Instalación global desde npm
+
+```bash
+npm install --global hermesctx
+```
+
+Esto instala el comando `hermesctx` en el `PATH`.
+
+### Desde el repositorio (desarrollo)
 
 ```bash
 npm install
+npm run dev
 ```
+
+Para compilar a JavaScript y ejecutar la versión compilada:
+
+```bash
+npm run build
+npm start
+```
+
+El paquete npm contiene el JavaScript compilado en `dist/` (con `dist/index.js` como comando ejecutable), `README.md`, `LICENSE`, `SECURITY.md` y el logo usado por este README. No incluye `src/`, `tests/`, `.agents/` ni archivos locales.
 
 ## Uso
 
-Ejecuta la herramienta desde el directorio del proyecto que quieres analizar:
+Entra en la raíz de la aplicación que quieres analizar y ejecuta el comando instalado:
+
+```bash
+cd /ruta/a/mi-aplicacion
+hermesctx
+```
+
+La raíz escaneada es el directorio de trabajo actual (`process.cwd()`). No se acepta una ruta arbitraria por parámetro.
+
+Durante el desarrollo dentro de este repositorio:
 
 ```bash
 npm run dev
@@ -33,14 +63,16 @@ npm run dev
 npx tsx src/index.tsx
 ```
 
-La raíz escaneada es el directorio de trabajo actual (`process.cwd()`). No se acepta una ruta arbitraria por parámetro.
-
 Comprobaciones de calidad:
 
 ```bash
 npm run typecheck
 npm test
+npm run build
+npm pack --dry-run
 ```
+
+`npm pack` compila automáticamente mediante `prepack`; `npm publish` ejecuta además `prepublishOnly` (typecheck y pruebas). La integración continua repite estas comprobaciones en Node 20, 22 y 24 e instala el tarball generado en un prefijo temporal para verificar el comando global.
 
 ## Interfaz
 
@@ -150,7 +182,7 @@ Arquitectura hexagonal con composición manual en `src/index.tsx` y dependencias
 
 ```text
 src/
-├── index.tsx                         # Composition root: adaptadores → puertos → casos de uso → TUI
+├── index.tsx                         # Composition root y entrada CLI (shebang); compila a dist/index.js
 ├── domain/                           # Reglas puras, sin E/S ni dependencias externas
 │   ├── entities/                     # FileEntry, ContextStats, ProjectContext
 │   ├── policies/                     # SecurityPolicy, SqlDataHeuristic
@@ -167,6 +199,8 @@ src/
 │   └── clipboard/                    # ClipboardyAdapter
 └── presentation/tui/                 # App, paneles, barra de estado, hooks y textos
 ```
+
+`npm run build` usa `tsconfig.build.json` para compilar `src/` a `dist/` con TypeScript estricto, ESM y JSX; `dist/index.js` conserva el shebang y es el `bin` declarado en `package.json`.
 
 Reglas de dependencia verificadas por pruebas estáticas:
 
@@ -270,6 +304,7 @@ Tanto `PreviewFile` como `GenerateContext` reciben el sanitizador por inyección
 - **El archivo guardado no es atómico frente a fallos de escritura.** La escritura se realiza directamente sobre `hermesctx-context.md`; si el sistema de archivos falla a mitad, puede quedar un archivo incompleto, pero nunca se informa éxito.
 - **La escritura tiene una ventana TOCTOU residual.** Además de las mitigaciones de lectura (`O_NOFOLLOW`, `lstat`, comparación `dev`/`ino`), el escritor revalida el destino antes de truncar y escribir, pero las APIs portables de Node no ofrecen una garantía atómica frente a un atacante local que sustituya el archivo simultáneamente.
 - **El acceso de lectura puede actualizar `atime`** según la configuración del sistema de archivos; salvo la acción explícita `Ctrl+S` sobre `hermesctx-context.md`, la aplicación no escribe ni cambia contenido, metadatos de modificación ni permisos.
+- **Compatibilidad de plataformas:** el flujo automatizado y la validación del paquete se ejecutan en Linux. macOS y Windows no están verificados en CI; pueden funcionar gracias a Node.js, Ink y `clipboardy`, pero no se garantiza su comportamiento hasta probarlos explícitamente.
 
 ## Pruebas
 
@@ -291,6 +326,14 @@ La suite usa Vitest y directorios temporales aislados (`mkdtemp`) que se elimina
 - Flujo de extremo a extremo con escáner, compresor y sanitizador reales y portapapeles simulado: solo se entrega el Markdown sanitizado y una instantánea del proyecto (contenido, tamaño, tipo, mtime y enlaces) queda idéntica antes y después.
 - Guardado de extremo a extremo: solo cambia `hermesctx-context.md`, el archivo coincide con `GenerateContext`, se conserva el contenido previo si no se confirma la sobrescritura y el archivo generado queda excluido de un nuevo escaneo.
 - Arquitectura: dirección de dependencias, ausencia de clientes de red/`child_process`, confinamiento de `clipboardy`, operaciones de escritura limitadas a `SecureContextWriter` y extensión `.js` en imports relativos.
+
+La CI de GitHub Actions ejecuta `typecheck`, pruebas, compilación y `npm pack --dry-run` en Node 20, 22 y 24, y comprueba que el tarball se instala globalmente con un comando `hermesctx` ejecutable.
+
+## Soporte
+
+- Errores y mejoras: [GitHub Issues](https://github.com/sollague/hermesctx/issues).
+- Vulnerabilidades: no uses un issue público; sigue la [política de seguridad](SECURITY.md).
+- El proyecto se distribuye bajo licencia MIT y sin compromiso de soporte ni respuesta inmediata. Las correcciones se publican como nuevas versiones en npm.
 
 ## Licencia
 
