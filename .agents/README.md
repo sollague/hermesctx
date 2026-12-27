@@ -2,7 +2,7 @@
 
 - **Última actualización:** 2026-12-27
 - **Directorio:** raíz del repositorio local de `hermesctx`
-- **Estado:** implementación funcional completa (incluye filtro de archivos por nombre/ruta, guardado del contexto en `hermesctx-context.md` y preparación del paquete npm/CI), typecheck limpio y 153 pruebas en verde. Repositorio Git **público** en GitHub como `sollague/hermesctx`, con ramas `main` y `develop`, tag/release `v0.1.0`, licencia MIT y logo vectorial. PR #1 fusionado en `main` (`19159d8`); CI en verde con Node 20/22/24. Rama activa: `main`. Preparación local de `0.2.0` completada y validada, **pendiente de commit, push, publicación npm, tag y release**.
+- **Estado:** implementación funcional completa (incluye filtro de archivos por nombre/ruta, guardado del contexto en `hermesctx-context.md` y paquete npm/CI), typecheck limpio y 153 pruebas en verde. Repositorio Git **público** en GitHub como `sollague/hermesctx`, con ramas `main` y `develop`, tags/releases `v0.1.0` y `v0.2.0`, licencia MIT y logo vectorial. PR #1 fusionado en `main` (`19159d8`); commit de versión `c0b3c02`; CI en verde con Node 20/22/24. Rama activa: `main`. Versión **`0.2.0` publicada en npm** (`latest: 0.2.0`), autor `Sollague <asollague@gmail.com>` y release `v0.2.0` en GitHub.
 - **Origen:** el directorio estaba vacío; todos los archivos del proyecto fueron creados desde cero.
 
 Este documento registra todo lo implementado y verificado hasta ahora para que otro agente o desarrollador pueda continuar sin reconstruir el contexto.
@@ -28,7 +28,7 @@ Este documento registra todo lo implementado y verificado hasta ahora para que o
 
 ### `package.json`
 
-- Paquete `hermesctx` `0.1.0`, sin `"private"`, `"type": "module"`.
+- Paquete `hermesctx` `0.2.0`, sin `"private"`, `"type": "module"`.
 - `engines.node >= 20`.
 - `bin`: `hermesctx` → `dist/index.js` (el JavaScript compilado conserva el shebang `#!/usr/bin/env node`).
 - `files`: `dist`, `docs/assets/hermesctx-logo.svg` y `SECURITY.md`; npm añade `package.json`, `README.md` y `LICENSE`. El tarball no incluye `src/`, `tests/`, `.agents/` ni `node_modules`.
@@ -736,11 +736,11 @@ Archivos de prueba (14, 153 tests al último typecheck):
   - Salida limpia con `q` y `Ctrl+C`; `AGENTS.md` y el resto del proyecto demo permanecen intactos.
 - Pruebas manuales auxiliares generadas fuera del repositorio en `/tmp/opencode`; `dist/` está ignorado por Git.
 
-### Pendiente de autorización
+### Pendiente antes de la autorización final (resuelto en la sección 16)
 
-- Hacer push de `develop` (commits `4a0b867` y el de preparación del paquete) y abrir/actualizar PR hacia `main` para que GitHub refleje la versión pública actualizada.
-- Confirmar si el correo del autor se mantiene o se sustituye por un alias/noreply.
-- Confirmar versión de publicación (se recomienda `0.2.0` por las funciones nuevas compatibles), tag/release y publicación en npm. No se ha publicado nada ni se han creado tags/releases nuevos.
+- Hacer push de `develop` (commits `4a0b867` y el de preparación del paquete) y abrir/actualizar PR hacia `main`: completado con el PR #1 fusionado en `main`.
+- Confirmar si el correo del autor se mantiene o se sustituye por un alias/noreply: confirmado `Sollague <asollague@gmail.com>`.
+- Confirmar versión de publicación, tag/release y publicación en npm: confirmado y publicado `0.2.0` (ver sección 16).
 
 ## 15. Preparación local de la versión 0.2.0 (2026-12-27)
 
@@ -752,6 +752,17 @@ Archivos de prueba (14, 153 tests al último typecheck):
 - Comprobaciones ejecutadas: `npm ci` (164 paquetes auditados, 0 vulnerabilidades), `npm run typecheck`, `npm test` (14 archivos, 153 pruebas), `npm run build` y `npm pack --dry-run`. El tarball `hermesctx-0.2.0.tgz` tiene 42 archivos, 37.1 kB (133.4 kB descomprimido), `dist/index.js` con permisos `755` y shebang correcto; no incluye `src/`, `tests/`, `.agents/`, `node_modules/` ni `hermesctx-context.md`.
 - Tarball real empaquetado en `/tmp/opencode/hermesctx-release/hermesctx-0.2.0.tgz` e instalado globalmente en `/tmp/opencode/hermesctx-release-prefix`; `bin/hermesctx` ejecutable y apuntando a `dist/index.js`.
 - Validación en TUI real desde `/tmp/opencode/hermesctx-release-demo` sin `DISPLAY` (guardado independiente del portapapeles): escaneo de `process.cwd()`, filtro por nombre/ruta, flechas, selección, `Ctrl+S` con filtro activo, `s` normal en el filtro, confirmación/cancelación de sobrescritura, bloqueo por SQL, sobrescritura desde Vista previa, exclusión del contexto generado en reescaneo, rechazo de directorio y symlink, salida con `q`/`Ctrl+C` y `AGENTS.md` intacto.
-- `npm whoami` devolvió `ENEEDAUTH` durante la preparación inicial; el usuario resolvió el acceso con una cuenta nueva y ahora devuelve `sollague-dev`. `npm view hermesctx` sigue devolviendo 404 (nombre disponible).
+- `npm whoami` devolvió `ENEEDAUTH` durante la preparación inicial; el usuario resolvió el acceso con la cuenta nueva `sollague-dev`. Durante la preparación `npm view hermesctx` devolvía 404; tras la publicación el registro sirve `0.2.0` como `latest`.
 - El usuario confirmó el correo del autor `Sollague <asollague@gmail.com>`, la versión `0.2.0`, la publicación pública y autorizó el bloque final de commit, push, publicación npm, tag y release.
-- Cambios locales en `main` listos para el commit de publicación: `package.json`, `package-lock.json`, `README.md`, `CHANGELOG.md` y este documento.
+- Los cambios de preparación quedaron en el commit de versión `c0b3c02` en `main`.
+
+## 16. Publicación de la versión 0.2.0 (2026-12-27)
+
+- Commit de versión `c0b3c02 chore(release): v0.2.0` en `main`; push a `origin/main` y CI en verde para Node 20, 22 y 24 (run `52068202840`).
+- Cuenta npm utilizada: `sollague-dev`. Autor del paquete conservado: `Sollague <asollague@gmail.com>`.
+- La publicación pasó por staged publishing de npm: se creó el placeholder público `0.0.0-stage` y luego `0.2.0` quedó publicada como `latest`.
+- Verificación en el registro: `npm view hermesctx` devuelve versión `0.2.0`, `latest: 0.2.0`, autor correcto, licencia MIT y tarball de 42 archivos (37.1 kB).
+- Instalación global desde el registro en prefijo temporal `/tmp/opencode/hermesctx-published-prefix` y validación en TUI real desde `/tmp/opencode/hermesctx-published-demo`: escaneo de `process.cwd()`, filtro por nombre/ruta, flechas, selección, `Ctrl+S`, `s` normal en el filtro, confirmación/cancelación de sobrescritura, bloqueo SQL, sobrescritura desde Vista previa, exclusión del archivo generado y `AGENTS.md` intacto.
+- Tag anotado `v0.2.0` apuntando a `c0b3c02`, subido a `origin`; release de GitHub `hermesctx v0.2.0` publicado en https://github.com/sollague/hermesctx/releases/tag/v0.2.0.
+- La versión `0.0.0-stage` permanece como versión histórica del placeholder de staged publishing; el dist-tag `latest` apunta a `0.2.0`.
+- Token granular temporal `hermesctx-publish-2` revocado; `npm token list` quedó en 0 tokens granulares. Sesión de login temporal cerrada con `npm logout` (revoca el token de login) y `~/.npmrc` eliminado; copia temporal del token eliminada. No se guarda ningún token en el repositorio.
