@@ -8,3 +8,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Contexto local generado por hermesctx
+hermesctx-context.md
