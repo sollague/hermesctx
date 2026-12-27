@@ -7,6 +7,12 @@ export const UI_MESSAGES = {
   noSelection: "No hay archivos seleccionados.",
   clipboardError: "No se pudo acceder al portapapeles.",
   sqlConfirmation: "Confirmación requerida: archivo SQL.",
+  saveConfirmation:
+    "Confirmación requerida: hermesctx-context.md ya existe. Enter sobrescribe · Esc cancela.",
+  saveSuccess: "Contexto guardado en hermesctx-context.md.",
+  saveError: "No se pudo guardar el contexto en hermesctx-context.md.",
+  unsafeSaveDestination:
+    "No se pudo guardar: hermesctx-context.md no es un archivo regular seguro.",
   generationError: "No se pudo generar el contexto.",
   selectionError: "No se pudo actualizar la selección.",
   scanError: "No se pudo escanear el proyecto de forma segura.",

@@ -1,7 +1,6 @@
 {
   "name": "hermesctx",
   "version": "0.1.0",
-  "private": true,
   "description": "Generador local y seguro de contexto Markdown para LLMs",
   "license": "MIT",
   "author": "Sollague <asollague@gmail.com>",
@@ -15,14 +14,22 @@
   },
   "type": "module",
   "bin": {
-    "hermesctx": "src/index.tsx"
+    "hermesctx": "dist/index.js"
   },
+  "files": [
+    "dist",
+    "docs/assets/hermesctx-logo.svg",
+    "SECURITY.md"
+  ],
   "scripts": {
     "dev": "tsx src/index.tsx",
-    "start": "tsx src/index.tsx",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/index.js', 0o755)\"",
+    "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test"
   },
   "engines": {
     "node": ">=20"

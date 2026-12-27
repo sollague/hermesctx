@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version:
+          - 20
+          - 22
+          - 24
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar tipos
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas
+        run: npm test
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Revisar contenido del paquete
+        run: npm pack --dry-run
+
+      - name: Probar instalación global del tarball
+        run: |
+          PKG_DIR="$(mktemp -d)"
+          npm pack --pack-destination "$PKG_DIR"
+          npm install --global --prefix "$PKG_DIR/prefix" "$PKG_DIR"/hermesctx-*.tgz
+          test -x "$PKG_DIR/prefix/bin/hermesctx"
+          test -f "$PKG_DIR/prefix/lib/node_modules/hermesctx/dist/index.js"
+          head -n 1 "$PKG_DIR/prefix/lib/node_modules/hermesctx/dist/index.js" | grep -Fx '#!/usr/bin/env node'

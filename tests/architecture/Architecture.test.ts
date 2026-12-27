@@ -10,7 +10,11 @@ interface SourceModule {
   relativePath: string;
   layer: Layer | "root";
   specifiers: string[];
+  source: string;
 }
+
+const WRITE_CAPABLE_PATTERN =
+  /\b(?:writeFile|appendFile|createWriteStream|rename|unlink|rmdir|mkdir|chmod|chown|symlink|link|copyFile|cp)\b|\btruncate(?:Sync)?\b(?!-)|O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND/;
 
 const SRC_ROOT = fileURLToPath(new URL("../../src/", import.meta.url));
 
@@ -144,6 +148,7 @@ describe("Arquitectura y límites de seguridad del código fuente", () => {
           relativePath,
           layer: resolveLayer(relativePath),
           specifiers: collectModuleSpecifiers(relativePath, source),
+          source,
         };
       }),
     );
@@ -255,5 +260,34 @@ describe("Arquitectura y límites de seguridad del código fuente", () => {
       .map((module) => module.relativePath);
 
     expect(importers).toEqual(["infrastructure/clipboard/ClipboardyAdapter.ts"]);
+  });
+
+  it("limita las operaciones de escritura al adaptador del contexto del proyecto", () => {
+    const writers = modules
+      .filter((module) => WRITE_CAPABLE_PATTERN.test(module.source))
+      .map((module) => module.relativePath);
+
+    expect(writers).toEqual([
+      "infrastructure/filesystem/SecureContextWriter.ts",
+    ]);
+  });
+
+  it("mantiene la escritura del contexto aislada en su puerto y caso de uso", () => {
+    const portImporters = modules
+      .filter((module) =>
+        module.specifiers.some((specifier) =>
+          specifier.endsWith("/ContextFileWriter.js"),
+        ),
+      )
+      .map((module) => module.relativePath);
+
+    expect(portImporters).toContain("application/use-cases/SaveContext.ts");
+    expect(portImporters).toContain(
+      "infrastructure/filesystem/SecureContextWriter.ts",
+    );
+    expect(portImporters).toContain(
+      "infrastructure/filesystem/FastGlobScanner.ts",
+    );
+    expect(portImporters).not.toContain("application/use-cases/CopyContext.ts");
   });
 });

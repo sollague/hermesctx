@@ -25,3 +25,24 @@ export class ClipboardUnavailableError extends Error {
     this.name = "ClipboardUnavailableError";
   }
 }
+
+export class ContextFileExistsError extends Error {
+  constructor(readonly fileName: string) {
+    super(`El archivo ya existe: ${fileName}`);
+    this.name = "ContextFileExistsError";
+  }
+}
+
+export class UnsafeContextDestinationError extends Error {
+  constructor(readonly fileName: string, options?: ErrorOptions) {
+    super(`Destino de guardado no seguro: ${fileName}`, options);
+    this.name = "UnsafeContextDestinationError";
+  }
+}
+
+export class ContextFileWriteError extends Error {
+  constructor(options?: ErrorOptions) {
+    super("No se pudo guardar el contexto en el archivo del proyecto.", options);
+    this.name = "ContextFileWriteError";
+  }
+}
