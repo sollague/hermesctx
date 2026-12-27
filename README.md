@@ -329,6 +329,10 @@ La suite usa Vitest y directorios temporales aislados (`mkdtemp`) que se elimina
 
 La CI de GitHub Actions ejecuta `typecheck`, pruebas, compilación y `npm pack --dry-run` en Node 20, 22 y 24, y comprueba que el tarball se instala globalmente con un comando `hermesctx` ejecutable.
 
+## Historial de cambios
+
+Consulta [CHANGELOG.md](CHANGELOG.md) para las notas de cada versión.
+
 ## Soporte
 
 - Errores y mejoras: [GitHub Issues](https://github.com/sollague/hermesctx/issues).

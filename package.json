@@ -1,6 +1,6 @@
 {
   "name": "hermesctx",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Generador local y seguro de contexto Markdown para LLMs",
   "license": "MIT",
   "author": "Sollague <asollague@gmail.com>",

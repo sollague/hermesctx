@@ -2,7 +2,7 @@
 
 - **Última actualización:** 2026-12-27
 - **Directorio:** raíz del repositorio local de `hermesctx`
-- **Estado:** implementación funcional completa (incluye filtro de archivos por nombre/ruta, guardado del contexto en `hermesctx-context.md` y preparación del paquete npm/CI), typecheck limpio y 153 pruebas en verde. Repositorio Git **público** en GitHub como `sollague/hermesctx`, con ramas `main` y `develop`, tag/release `v0.1.0`, licencia MIT y logo vectorial. Rama activa: `develop`. Corrección del archivo generado (`4a0b867`) y preparación del paquete/CI completadas en commits locales de `develop`, **pendientes de push, PR y publicación**; `main` sigue en `1af3d5e`.
+- **Estado:** implementación funcional completa (incluye filtro de archivos por nombre/ruta, guardado del contexto en `hermesctx-context.md` y preparación del paquete npm/CI), typecheck limpio y 153 pruebas en verde. Repositorio Git **público** en GitHub como `sollague/hermesctx`, con ramas `main` y `develop`, tag/release `v0.1.0`, licencia MIT y logo vectorial. PR #1 fusionado en `main` (`19159d8`); CI en verde con Node 20/22/24. Rama activa: `main`. Preparación local de `0.2.0` completada y validada, **pendiente de commit, push, publicación npm, tag y release**.
 - **Origen:** el directorio estaba vacío; todos los archivos del proyecto fueron creados desde cero.
 
 Este documento registra todo lo implementado y verificado hasta ahora para que otro agente o desarrollador pueda continuar sin reconstruir el contexto.
@@ -741,3 +741,17 @@ Archivos de prueba (14, 153 tests al último typecheck):
 - Hacer push de `develop` (commits `4a0b867` y el de preparación del paquete) y abrir/actualizar PR hacia `main` para que GitHub refleje la versión pública actualizada.
 - Confirmar si el correo del autor se mantiene o se sustituye por un alias/noreply.
 - Confirmar versión de publicación (se recomienda `0.2.0` por las funciones nuevas compatibles), tag/release y publicación en npm. No se ha publicado nada ni se han creado tags/releases nuevos.
+
+## 15. Preparación local de la versión 0.2.0 (2026-12-27)
+
+- PR #1 (`develop` → `main`) fusionado en GitHub; `main` y `origin/main` en `19159d8`. CI en verde en Node 20, 22 y 24.
+- `main` local actualizado con `git pull --ff-only origin main` y rama activa cambiada a `main`.
+- Versión actualizada a `0.2.0` en `package.json` y `package-lock.json` mediante `npm version 0.2.0 --no-git-tag-version`.
+- Se mantuvieron `author: Sollague <asollague@gmail.com>`, licencia MIT, `bin` a `dist/index.js`, ausencia de `private` y scripts de build/publicación.
+- Añadido `CHANGELOG.md` con las notas de `0.2.0` y `0.1.0`; README enlaza el changelog.
+- Comprobaciones ejecutadas: `npm ci` (164 paquetes auditados, 0 vulnerabilidades), `npm run typecheck`, `npm test` (14 archivos, 153 pruebas), `npm run build` y `npm pack --dry-run`. El tarball `hermesctx-0.2.0.tgz` tiene 42 archivos, 37.1 kB (133.4 kB descomprimido), `dist/index.js` con permisos `755` y shebang correcto; no incluye `src/`, `tests/`, `.agents/`, `node_modules/` ni `hermesctx-context.md`.
+- Tarball real empaquetado en `/tmp/opencode/hermesctx-release/hermesctx-0.2.0.tgz` e instalado globalmente en `/tmp/opencode/hermesctx-release-prefix`; `bin/hermesctx` ejecutable y apuntando a `dist/index.js`.
+- Validación en TUI real desde `/tmp/opencode/hermesctx-release-demo` sin `DISPLAY` (guardado independiente del portapapeles): escaneo de `process.cwd()`, filtro por nombre/ruta, flechas, selección, `Ctrl+S` con filtro activo, `s` normal en el filtro, confirmación/cancelación de sobrescritura, bloqueo por SQL, sobrescritura desde Vista previa, exclusión del contexto generado en reescaneo, rechazo de directorio y symlink, salida con `q`/`Ctrl+C` y `AGENTS.md` intacto.
+- `npm whoami` devolvió `ENEEDAUTH` durante la preparación inicial; el usuario resolvió el acceso con una cuenta nueva y ahora devuelve `sollague-dev`. `npm view hermesctx` sigue devolviendo 404 (nombre disponible).
+- El usuario confirmó el correo del autor `Sollague <asollague@gmail.com>`, la versión `0.2.0`, la publicación pública y autorizó el bloque final de commit, push, publicación npm, tag y release.
+- Cambios locales en `main` listos para el commit de publicación: `package.json`, `package-lock.json`, `README.md`, `CHANGELOG.md` y este documento.
