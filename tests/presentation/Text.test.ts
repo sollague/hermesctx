@@ -16,6 +16,15 @@ describe("Mensajes y formato de la TUI", () => {
     expect(UI_MESSAGES.sqlConfirmation).toBe(
       "Confirmación requerida: archivo SQL.",
     );
+    expect(UI_MESSAGES.saveSuccess).toBe(
+      "Contexto guardado en hermesctx-context.md.",
+    );
+    expect(UI_MESSAGES.saveError).toBe(
+      "No se pudo guardar el contexto en hermesctx-context.md.",
+    );
+    expect(UI_MESSAGES.unsafeSaveDestination).toBe(
+      "No se pudo guardar: hermesctx-context.md no es un archivo regular seguro.",
+    );
   });
 
   it("resume el éxito de copia según la cantidad de secretos ocultados", () => {

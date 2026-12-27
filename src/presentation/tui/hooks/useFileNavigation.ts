@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 export interface FileNavigation {
   selectedIndex: number;
   move: (delta: number) => void;
+  reset: () => void;
 }
 
 /**
@@ -37,5 +38,9 @@ export function useFileNavigation(count: number): FileNavigation {
     [count],
   );
 
-  return { selectedIndex, move };
+  const reset = useCallback(() => {
+    setRawIndex(0);
+  }, []);
+
+  return { selectedIndex, move, reset };
 }

@@ -9,6 +9,7 @@ import {
 import { detectSqlDataWarning } from "../../domain/policies/SqlDataHeuristic.js";
 import { estimateTokens } from "../../domain/value-objects/TokenEstimate.js";
 import type { FileScanner } from "../../application/ports/FileScanner.js";
+import { CONTEXT_FILE_NAME } from "../../application/ports/ContextFileWriter.js";
 import { SecureFileReader } from "./SecureFileReader.js";
 
 export const DEFAULT_MAX_FILE_SIZE_BYTES = 512 * 1024;
@@ -204,6 +205,12 @@ export class FastGlobScanner implements FileScanner {
     ignoreFilter: Ignore,
     candidate: string,
   ): Promise<FileEntry | null> {
+    // 0. El archivo de contexto generado no se incluye a sí mismo, aunque
+    // .gitignore no lo excluya.
+    if (candidate === CONTEXT_FILE_NAME) {
+      return null;
+    }
+
     // 1. La lista negra manda siempre, antes de .gitignore y de leer nada.
     if (this.policy.isSensitiveFile(candidate)) {
       return null;

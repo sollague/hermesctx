@@ -1,7 +1,11 @@
 import React from "react";
 import { Box, Text } from "ink";
 import type { ContextStats } from "../../domain/entities/ProjectContext.js";
-import type { PanelFocus, StatusMessage } from "./types.js";
+import type {
+  PanelFocus,
+  PendingConfirmation,
+  StatusMessage,
+} from "./types.js";
 import {
   formatInteger,
   formatSavings,
@@ -13,10 +17,12 @@ export const STATUS_BAR_HEIGHT = 7;
 export interface StatusBarProps {
   stats: ContextStats;
   message: StatusMessage | null;
-  pendingConfirmation: boolean;
+  pendingConfirmation: PendingConfirmation | null;
   focus: PanelFocus;
+  filterActive: boolean;
   canCopy: boolean;
   copying: boolean;
+  saving: boolean;
   loading: boolean;
   scanFailed: boolean;
 }
@@ -41,6 +47,7 @@ function resolveActivityLine({
   pendingConfirmation,
   canCopy,
   copying,
+  saving,
   loading,
   scanFailed,
 }: Pick<
@@ -50,13 +57,26 @@ function resolveActivityLine({
   | "pendingConfirmation"
   | "canCopy"
   | "copying"
+  | "saving"
   | "loading"
   | "scanFailed"
 >): ActivityLine {
-  if (pendingConfirmation) {
+  if (pendingConfirmation === "sql") {
     return {
       text: "Confirmación requerida: archivo SQL. Enter confirma · Esc cancela.",
       color: "yellow",
+    };
+  }
+  if (pendingConfirmation === "overwrite") {
+    return {
+      text: "Confirmación requerida: hermesctx-context.md ya existe. Enter sobrescribe · Esc cancela.",
+      color: "yellow",
+    };
+  }
+  if (saving) {
+    return {
+      text: "Guardando contexto sanitizado en hermesctx-context.md…",
+      color: "cyan",
     };
   }
   if (copying) {
@@ -75,7 +95,10 @@ function resolveActivityLine({
     };
   }
   if (canCopy) {
-    return { text: "Contexto listo: pulsa y para copiarlo.", color: "green" };
+    return {
+      text: "Contexto listo: pulsa y para copiarlo o Ctrl+S para guardarlo.",
+      color: "green",
+    };
   }
   if (stats.totalFiles === 0) {
     return { text: "No se encontraron archivos compatibles." };
@@ -92,8 +115,10 @@ export function StatusBar({
   message,
   pendingConfirmation,
   focus,
+  filterActive,
   canCopy,
   copying,
+  saving,
   loading,
   scanFailed,
 }: StatusBarProps) {
@@ -103,19 +128,36 @@ export function StatusBar({
     pendingConfirmation,
     canCopy,
     copying,
+    saving,
     loading,
     scanFailed,
   });
 
-  const shortcuts = pendingConfirmation
-    ? "Enter confirmar · Esc cancelar · q salir"
-    : [
-        "j/k mover",
-        "Espacio ciclar",
-        "Tab foco",
-        ...(canCopy ? ["y copiar"] : []),
-        "q salir",
-      ].join(" · ");
+  const shortcuts =
+    pendingConfirmation === "sql"
+      ? "Enter confirmar · Esc cancelar · q salir"
+      : pendingConfirmation === "overwrite"
+        ? "Enter sobrescribir · Esc cancelar · q salir"
+        : focus === "files" && filterActive
+          ? "↑/↓ mover · Espacio ciclar · Esc limpiar · Tab foco · Ctrl+S guardar · Ctrl+C salir"
+          : focus === "files"
+            ? [
+                "Escribe para filtrar",
+                "↑/↓ mover",
+                "Espacio ciclar",
+                "Ctrl+S guardar",
+                "Tab foco",
+                ...(canCopy ? ["y copiar"] : []),
+                "q salir",
+              ].join(" · ")
+            : [
+                "↑/↓ scroll",
+                "Espacio ciclar",
+                "Ctrl+S guardar",
+                "Tab foco",
+                ...(canCopy ? ["y copiar"] : []),
+                "q salir",
+              ].join(" · ");
 
   return (
     <Box
@@ -155,7 +197,7 @@ export function StatusBar({
         wrap="truncate-end"
         color={activity.color}
         dimColor={activity.color === undefined}
-        bold={pendingConfirmation || activity.color === "red"}
+        bold={pendingConfirmation !== null || activity.color === "red"}
       >
         {activity.text}
       </Text>

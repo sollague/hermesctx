@@ -10,6 +10,7 @@ export interface FileTreePanelProps {
   width: number;
   height: number;
   visibleRows: number;
+  filterQuery: string;
   emptyLabel: string;
 }
 
@@ -24,6 +25,7 @@ export function FileTreePanel({
   width,
   height,
   visibleRows,
+  filterQuery,
   emptyLabel,
 }: FileTreePanelProps) {
   const rows = Math.max(1, visibleRows);
@@ -54,6 +56,17 @@ export function FileTreePanel({
         color={focused ? "cyan" : "gray"}
         wrap="truncate-end"
       >{`Archivos ${focused ? "●" : "○"} ${range}`}</Text>
+
+      <Text wrap="truncate-end">
+        <Text bold color={focused ? "cyan" : "gray"}>{"Filtro "}</Text>
+        <Text color={filterQuery.length > 0 ? "white" : undefined}>
+          {filterQuery}
+        </Text>
+        {focused ? <Text color="cyan">{"▌"}</Text> : null}
+        {filterQuery.length === 0 ? (
+          <Text dimColor>{focused ? " escribe para filtrar" : "todos"}</Text>
+        ) : null}
+      </Text>
 
       {files.length === 0 ? (
         <Text dimColor wrap="truncate-end">{` ${emptyLabel}`}</Text>
